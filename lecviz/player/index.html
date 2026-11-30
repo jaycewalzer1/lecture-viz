@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #eee; overflow: hidden;
+    font: 15px/1.4 "Latin Modern Roman", "CMU Serif", Georgia, serif; }
+  #stage { position: fixed; inset: 0; cursor: none; }
+  #stage.awake { cursor: default; }
+  #stage > img, #stage > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; padding: 22px 20px 10px; display: flex; gap: 16px; align-items: baseline;
+    background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #hud.show { opacity: 1; }
+  #hud .count { font-variant-numeric: tabular-nums; color: #58C4DD; }
+  #hud .keys { margin-left: auto; color: #999; }
+  #progress { position: fixed; left: 0; bottom: 0; height: 2px; width: 0; background: #58C4DD; }
+  #notes { position: fixed; right: 16px; bottom: 48px; width: min(420px, calc(100vw - 32px)); max-height: 45vh; overflow: auto; padding: 14px 16px;
+    background: rgba(24,24,24,.94); border: 1px solid #333; border-radius: 6px; white-space: pre-wrap; display: none; }
+  #notes.show { display: block; }
+  #grid { position: fixed; inset: 0; overflow: auto; padding: 24px; background: #0b0b0b; display: none;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; align-content: start; }
+  #grid.show { display: grid; }
+  #grid button { all: unset; cursor: pointer; display: block; }
+  #grid img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; border: 2px solid #2a2a2a; }
+  #grid button.current img { border-color: #58C4DD; }
+  #grid button:focus-visible img { border-color: #FFFF00; }
+  #grid span { display: block; padding-top: 6px; color: #bbb; }
+  #grid .tag { color: #58C4DD; }
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-live="polite"></div>
+<div id="hud"><span class="count"></span><span class="name"></span><span class="keys">→ next · ← back · P pause · R replay · N notes · G grid · F fullscreen</span></div>
+<div id="progress"></div>
+<aside id="notes"></aside>
+<nav id="grid" aria-label="All slides"></nav>
+<script>
+const DECK = /*DECK*/null;
+const $ = id => document.getElementById(id);
+const stage = $('stage'), hud = $('hud'), progress = $('progress'), notes = $('notes'), grid = $('grid');
+let index = 0, loadToken = 0, hudTimer = 0;
+document.title = DECK.title;
+
+function isVideo(slide) { return slide.src.endsWith('.mp4'); }
+function currentVideo() { const el = stage.lastElementChild; return el && el.tagName === 'VIDEO' ? el : null; }
+
+function makeMedia(slide) {
+  if (!isVideo(slide)) { const img = new Image(); img.src = slide.src; img.alt = slide.title; return img; }
+  const v = document.createElement('video');
+  v.src = slide.src; v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.setAttribute('aria-label', slide.title);
+  return v;
+}
+
+function preload(i) {
+  const slide = DECK.slides[i];
+  if (slide) makeMedia(slide);
+}
+
+// The old slide stays up until the new one has a frame ready, so cuts never flash black.
+function show(i, { playing = true } = {}) {
+  index = Math.max(0, Math.min(DECK.slides.length - 1, i));
+  const slide = DECK.slides[index], token = ++loadToken, el = makeMedia(slide);
+  const swap = () => {
+    if (token !== loadToken) return;
+    stage.replaceChildren(el);
+    stage.setAttribute('aria-label', slide.title);
+    if (el.tagName === 'VIDEO') {
+      if (playing) el.play().catch(() => {});
+      else if (Number.isFinite(el.duration)) el.currentTime = Math.max(0, el.duration - 0.001);
+    }
+    preload(index + 1);
+  };
+  if (el.tagName === 'VIDEO') {
+    el.addEventListener('loadeddata', swap, { once: true });
+    el.addEventListener('error', swap, { once: true });
+  } else {
+    el.addEventListener('load', swap, { once: true });
+    el.addEventListener('error', swap, { once: true });
+  }
+  history.replaceState(null, '', '#' + (index + 1));
+  hud.querySelector('.count').textContent = `${index + 1} / ${DECK.slides.length}`;
+  hud.querySelector('.name').textContent = slide.title;
+  notes.textContent = slide.notes || 'No notes for this slide.';
+  wake();
+}
+
+// A lecturer's "next" while an animation runs means "finish this", then the next press moves on.
+function next() {
+  const v = currentVideo();
+  if (v && !v.ended && v.duration - v.currentTime > 0.05) { v.pause(); v.currentTime = Math.max(0, v.duration - 0.001); return; }
+  if (index < DECK.slides.length - 1) show(index + 1);
+}
+function back() { if (index > 0) show(index - 1, { playing: false }); }
+function replay() { const v = currentVideo(); if (v) { v.currentTime = 0; v.play().catch(() => {}); } }
+function togglePause() { const v = currentVideo(); if (v) { v.paused ? v.play().catch(() => {}) : v.pause(); wake(); } }
+function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+
+function wake() {
+  hud.classList.add('show'); stage.classList.add('awake');
+  clearTimeout(hudTimer);
+  hudTimer = setTimeout(() => { hud.classList.remove('show'); stage.classList.remove('awake'); }, 2200);
+}
+
+function toggleGrid(open = !grid.classList.contains('show')) {
+  grid.classList.toggle('show', open);
+  if (!open) return;
+  grid.querySelectorAll('button').forEach((b, i) => b.classList.toggle('current', i === index));
+  grid.children[index].focus();
+  grid.children[index].scrollIntoView({ block: 'center' });
+}
+
+DECK.slides.forEach((slide, i) => {
+  const b = document.createElement('button');
+  const img = new Image(); img.src = slide.thumb; img.alt = '';
+  const label = document.createElement('span');
+  label.textContent = `${i + 1}. ${slide.title} `;
+  if (isVideo(slide)) { const t = document.createElement('span'); t.className = 'tag'; t.style.display = 'inline'; t.textContent = '▶'; label.append(t); }
+  b.append(img, label);
+  b.addEventListener('click', () => { toggleGrid(false); show(i); });
+  grid.append(b);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (grid.classList.contains('show')) {
+    if (key === 'escape' || key === 'g') { toggleGrid(false); e.preventDefault(); }
+    return;
+  }
+  const actions = {
+    arrowright: next, pagedown: next, ' ': next, arrowleft: back, pageup: back,
+    p: togglePause, r: replay, f: fullscreen, g: toggleGrid,
+    n: () => notes.classList.toggle('show'),
+    home: () => show(0), end: () => show(DECK.slides.length - 1, { playing: false }),
+  };
+  if (actions[key]) { actions[key](); e.preventDefault(); }
+});
+stage.addEventListener('click', e => (e.clientX < innerWidth * 0.25 ? back() : next()));
+document.addEventListener('mousemove', wake);
+requestAnimationFrame(function tick() {
+  const v = currentVideo();
+  progress.style.width = v && v.duration ? `${100 * v.currentTime / v.duration}%` : '0';
+  requestAnimationFrame(tick);
+});
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

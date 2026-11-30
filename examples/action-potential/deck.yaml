@@ -1,0 +1,83 @@
+title: "NEUR 2001: The Action Potential"
+skipped_sources: []
+slides:
+  - id: title
+    kind: static
+    scene: scenes/s01_title.py:TitleCard
+    source: [1]
+    title: The Action Potential
+    idea: Sets the picture for the lecture, a single voltage spike.
+    hold: 3
+  - id: pump-sorts-ions
+    kind: video
+    scene: scenes/s02_pump.py:PumpStacksIons
+    source: [2]
+    title: The pump sorts the ions
+    idea: The pump keeps K+ high inside and Na+ high outside.
+    notes: The 3 Na+ out for 2 K+ in ratio is added; the lecture only says the pump keeps the gradients.
+  - id: k-leak-rest
+    kind: video
+    scene: scenes/s03_leak.py:PotassiumLeak
+    source: [2]
+    title: "K+ leaks out, and the inside goes negative"
+    idea: With the membrane mostly permeable to K+, K+ leaking out leaves the inside at about -70 mV.
+    notes: A cartoon, so say this aloud that the real number of ions that cross is tiny and concentrations barely change, and the meter starting at 0 is a teaching device. The causal link from K+ leak to negative inside is added; the slide only says rest is -70 and the membrane is mostly K+ permeable.
+  - id: upstroke
+    kind: video
+    scene: scenes/s04_upstroke.py:Upstroke
+    source: [3]
+    title: Past threshold, Na+ rushes in
+    idea: At threshold, voltage-gated Na+ channels open and the voltage climbs to about +30 mV.
+    notes: Next slide continues from this frame. Trace is a Hodgkin-Huxley simulation, tuned so rest, threshold and peak match the lecture's numbers. The K+ channel here is the voltage-gated one, not the leak channels from the rest slide. The small kink low on the rising edge marks where the brief stimulus ends; it is a model artifact, not a feature of spikes.
+  - id: downstroke
+    kind: video
+    scene: scenes/s05_downstroke.py:Downstroke
+    source: [3]
+    title: Na+ shuts, K+ flows out
+    idea: Na+ channels inactivate and K+ flows out, overshooting below rest before returning to -70 mV.
+  - id: whole-spike
+    kind: static
+    scene: scenes/s06_phases.py:PhaseMap
+    source: [3]
+    title: The whole spike
+    idea: One reference picture of all the phases.
+  - id: all-or-none
+    kind: video
+    scene: scenes/s07_all_or_none.py:AllOrNone
+    source: [4]
+    title: All or none
+    idea: Below threshold nothing; above it, the same full-size spike.
+    notes: Each panel is a real model run at 0.5, 0.8, 1.3 and 2 times the threshold pulse. The 2x spike is about 2 mV taller than the 1.3x one in the model.
+  - id: rate-code
+    kind: video
+    scene: scenes/s08_rate.py:RateCode
+    source: [4]
+    title: Stronger stimulus, more spikes
+    idea: Strength is coded by firing rate, not spike height.
+    notes: Spike counts are illustrative and each spike is the same stamped model spike, so same height holds by construction here.
+  - id: refractory
+    kind: video
+    scene: scenes/s09_refractory.py:Refractory
+    source: [4]
+    title: "Refractory periods: the threshold recovers"
+    idea: First no stimulus can fire a new spike, then only a stronger one can.
+    notes: Two-pulse simulation. "Absolute" here means no spike up to 10 times the resting threshold, the strongest pulse tried; much stronger pulses can fire in the model late in the band. A spike here means Na+ conductance reaches 30% of the first spike. Spikes in the relative period really are smaller, and a pulse can pass -55 mV with no spike because the threshold is raised; expect a question given the all-or-none slide. No time units are shown, and the model band is longer than typical textbook values.
+  - id: one-way
+    kind: video
+    scene: scenes/s10_propagate.py:OneWay
+    source: [5]
+    title: The refractory patch behind keeps it moving forward
+    idea: Local current spreads both ways but only the patch ahead can respond, because the patch behind is refractory.
+    notes: Wave speed on screen is arbitrary.
+  - id: saltatory
+    kind: video
+    scene: scenes/s11_myelin.py:Saltatory
+    source: [5]
+    title: "Saltatory conduction: the signal jumps"
+    idea: Insulated stretches are crossed quickly and the signal regenerates at each node.
+    notes: The speed ratio on screen (6 to 1) is illustrative. The lecture only says "much faster". The decay shape between nodes is also illustrative.
+  - id: reading
+    kind: static
+    image: source/slide-006.png
+    source: [6]
+    title: Reading

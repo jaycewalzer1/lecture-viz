@@ -1,0 +1,22 @@
+[project]
+name = "lecviz"
+version = "0.1.0"
+description = "Turn lecture slides into 3Blue1Brown-style video slides"
+requires-python = ">=3.11,<3.14"
+dependencies = ["manim>=0.19", "pymupdf>=1.24", "python-pptx>=1.0", "pyyaml>=6", "pillow>=10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+lecviz = "lecviz.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lecviz"]
+
+[tool.setuptools.package-data]
+lecviz = ["player/*"]

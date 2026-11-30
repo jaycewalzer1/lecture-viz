@@ -1,0 +1,48 @@
+title: Gradient Descent
+skipped_sources: []
+slides:
+  - id: title
+    kind: static
+    scene: scenes/s01_title.py:TitleCard
+    source: [1]
+    title: Gradient Descent
+    idea: Sets the picture for the lecture, a point in a bowl of level sets.
+    hold: 3
+  - id: which-way-is-down
+    kind: video
+    scene: scenes/s02_down.py:WhichWayIsDown
+    source: [2]
+    title: Which way is down?
+    idea: The gradient is perpendicular to the level set, and its negative is steepest descent.
+    notes: Stop on the final arrow and ask why perpendicular must be steepest.
+  - id: update-rule
+    kind: video
+    scene: scenes/s03_update.py:UpdateRule
+    source: [3]
+    title: The update rule
+    idea: Each step reads the local slope and moves against it, so steps shrink near the bottom.
+    added: "Example function f(x) = x^2 / 2 and step size 0.6."
+  - id: step-size
+    kind: video
+    scene: scenes/s04_step.py:StepSize
+    source: [4]
+    title: Choosing the step size
+    idea: The same rule crawls, converges fast, or diverges depending only on eta.
+  - id: rate
+    kind: video
+    scene: scenes/s05_rate.py:ConvergenceRate
+    source: [5]
+    title: A worst-case guarantee
+    idea: The O(1/k) bound is a ceiling, and real runs may sit well below it.
+    added: "Plotted run on f = (x^2 + 10y^2) / 2 with L = 10 and eta = 1/L."
+  - id: logistics
+    kind: static
+    scene: scenes/s06_logistics.py:Logistics
+    source: [6]
+    title: Logistics
+  - id: summary
+    kind: static
+    scene: scenes/s07_summary.py:Summary
+    source: [7]
+    title: Summary
+    idea: The whole lecture on one line.
